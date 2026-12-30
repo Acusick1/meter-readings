@@ -1,10 +1,17 @@
+/** Items in a Map keyed by `keyOf(item)`, each list in the order given. */
+export function groupBy(items, keyOf) {
+  const groups = new Map();
+  for (const item of items) {
+    const key = keyOf(item);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
+  }
+  return groups;
+}
+
 /** Readings for each meter in date order. */
 export function byMeter(readings) {
-  const meters = new Map();
-  for (const r of readings) {
-    if (!meters.has(r.meter)) meters.set(r.meter, []);
-    meters.get(r.meter).push(r);
-  }
+  const meters = groupBy(readings, (r) => r.meter);
   for (const list of meters.values()) {
     list.sort((a, b) => a.date.localeCompare(b.date));
   }
@@ -16,12 +23,7 @@ export function byMeter(readings) {
  * that disagree are both held back.
  */
 export function dropDuplicates(readings) {
-  const days = new Map();
-  for (const r of readings) {
-    const key = `${r.meter}|${r.date}`;
-    if (!days.has(key)) days.set(key, []);
-    days.get(key).push(r);
-  }
+  const days = groupBy(readings, (r) => `${r.meter}|${r.date}`);
 
   const unique = [];
   const conflicts = [];

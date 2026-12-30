@@ -4,8 +4,9 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const CLI = new URL('../src/cli.js', import.meta.url).pathname;
+const CLI = fileURLToPath(new URL('../src/cli.js', import.meta.url));
 
 function run(rows, ...args) {
   const file = join(mkdtempSync(join(tmpdir(), 'meter-')), 'readings.csv');
@@ -37,6 +38,20 @@ test('--site does not move the latest month the missing report checks', () => {
     'Meter  Site    Last read',
     'M2     Office  2026-11-30',
   ]);
+});
+
+test('a held-back reading does not move the latest month the missing report checks', () => {
+  const rows = [...FILE, 'M2,Office,2027-01-05,5'];
+  assert.deepEqual(run(rows, '--report', 'missing').lines, [
+    'Meter  Site    Last read',
+    'M2     Office  2026-11-30',
+  ]);
+});
+
+test('--site with no name is a usage error', () => {
+  const { status, stderr } = run(FILE, '--site');
+  assert.equal(status, 2);
+  assert.match(stderr, /'--site <value>' argument missing[\s\S]*^usage:/m);
 });
 
 test('--format csv prints CSV instead of the table', () => {

@@ -28,8 +28,8 @@ Pick one with `--report <name>`. `usage` is the default.
   reading when there is nothing earlier. Months with no reading are left out,
   so the next month covers the gap.
 - `missing`: meters with no reading in the latest month that appears in the
-  file, with the date each was last read. The latest month is taken from every
-  row that parses, across all sites, even with `--site`.
+  file, with the date each was last read. The latest month is taken from the
+  readings that weren't held back, across all sites, even with `--site`.
 - `spikes`: meters whose latest interval's average daily use is more than
   double their average daily use before it (the units used from the first
   reading to the one before last, over the days between them). Meters with

@@ -39,6 +39,6 @@ export const REPORTS = {
   ),
 };
 
-function report(headings, rows) {
-  return (readings, options = {}) => FORMATS[options.format ?? 'table'](headings, rows(readings, options));
+function report(headings, toRows) {
+  return (readings, options = {}) => FORMATS[options.format ?? 'table'](headings, toRows(readings, options));
 }
