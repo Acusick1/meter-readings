@@ -61,3 +61,19 @@ function groupByMonth(list) {
   }
   return months;
 }
+
+/** The latest calendar month (YYYY-MM) any of these readings falls in. */
+export function latestMonth(readings) {
+  let latest = '';
+  for (const r of readings) if (r.date > latest) latest = r.date;
+  return latest.slice(0, 7) || null;
+}
+
+/** Meters with no reading in `month`, and the date each was last read. */
+export function missingIn(readings, month = latestMonth(readings)) {
+  return [...byMeter(readings)]
+    .map(([meter, list]) => ({ meter, last: list.at(-1) }))
+    .filter(({ last }) => last.date.slice(0, 7) < month)
+    .map(({ meter, last }) => ({ meter, site: last.site, lastRead: last.date }))
+    .sort((a, b) => a.meter.localeCompare(b.meter));
+}
