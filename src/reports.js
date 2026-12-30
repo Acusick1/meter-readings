@@ -6,37 +6,39 @@ export function table(headings, rows) {
   return all.map((row) => row.map((cell, i) => cell.padEnd(widths[i])).join('  ').trimEnd()).join('\n');
 }
 
-// Report name -> function taking the trusted readings and returning text.
+export function csv(headings, rows) {
+  const cell = (value) => {
+    const text = String(value);
+    return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  };
+  return [headings, ...rows].map((row) => row.map(cell).join(',')).join('\n');
+}
+
+export const FORMATS = { table, csv };
+
+// Report name -> function taking the trusted readings and options, returning
+// text. Options: `format` (a FORMATS name, table by default) and `latestMonth`
+// (YYYY-MM, for the missing report; defaults to the latest in the readings).
 export const REPORTS = {
-  usage(readings) {
-    return table(
-      ['Meter', 'Site', 'From', 'To', 'kWh'],
-      usageByMeter(readings).map((u) => [u.meter, u.site, u.from, u.to, u.used]),
-    );
-  },
+  usage: report(['Meter', 'Site', 'From', 'To', 'kWh'], (readings) =>
+    usageByMeter(readings).map((u) => [u.meter, u.site, u.from, u.to, u.used]),
+  ),
 
-  sites(readings) {
-    return table(['Site', 'kWh'], usageBySite(readings).map((s) => [s.site, s.used]));
-  },
+  sites: report(['Site', 'kWh'], (readings) => usageBySite(readings).map((s) => [s.site, s.used])),
 
-  monthly(readings) {
-    return table(
-      ['Meter', 'Site', 'Month', 'kWh'],
-      usageByMonth(readings).map((m) => [m.meter, m.site, m.month, m.used]),
-    );
-  },
+  monthly: report(['Meter', 'Site', 'Month', 'kWh'], (readings) =>
+    usageByMonth(readings).map((m) => [m.meter, m.site, m.month, m.used]),
+  ),
 
-  missing(readings, { latestMonth } = {}) {
-    return table(
-      ['Meter', 'Site', 'Last read'],
-      missingIn(readings, latestMonth).map((m) => [m.meter, m.site, m.lastRead]),
-    );
-  },
+  missing: report(['Meter', 'Site', 'Last read'], (readings, { latestMonth }) =>
+    missingIn(readings, latestMonth).map((m) => [m.meter, m.site, m.lastRead]),
+  ),
 
-  spikes(readings) {
-    return table(
-      ['Meter', 'Site', 'Latest kWh/day', 'Earlier kWh/day'],
-      spikes(readings).map((m) => [m.meter, m.site, m.latest, m.earlier]),
-    );
-  },
+  spikes: report(['Meter', 'Site', 'Latest kWh/day', 'Earlier kWh/day'], (readings) =>
+    spikes(readings).map((m) => [m.meter, m.site, m.latest, m.earlier]),
+  ),
 };
+
+function report(headings, rows) {
+  return (readings, options = {}) => FORMATS[options.format ?? 'table'](headings, rows(readings, options));
+}
