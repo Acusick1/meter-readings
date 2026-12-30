@@ -20,3 +20,14 @@ export function usageByMeter(readings) {
 export function round(value) {
   return Math.round(value * 100) / 100;
 }
+
+/** Units used per site: the sum of its meters' usage, biggest first. */
+export function usageBySite(readings) {
+  const sites = new Map();
+  for (const u of usageByMeter(readings)) {
+    sites.set(u.site, (sites.get(u.site) ?? 0) + u.used);
+  }
+  return [...sites]
+    .map(([site, used]) => ({ site, used: round(used) }))
+    .sort((a, b) => b.used - a.used || a.site.localeCompare(b.site));
+}

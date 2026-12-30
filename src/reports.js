@@ -1,4 +1,4 @@
-import { usageByMeter } from './aggregate.js';
+import { usageByMeter, usageBySite } from './aggregate.js';
 
 export function table(headings, rows) {
   const all = [headings, ...rows].map((row) => row.map(String));
@@ -13,5 +13,9 @@ export const REPORTS = {
       ['Meter', 'Site', 'From', 'To', 'kWh'],
       usageByMeter(readings).map((u) => [u.meter, u.site, u.from, u.to, u.used]),
     );
+  },
+
+  sites(readings) {
+    return table(['Site', 'kWh'], usageBySite(readings).map((s) => [s.site, s.used]));
   },
 };
